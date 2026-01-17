@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id
+  telegramId   String   @unique
+  username     String?
+  firstName    String?
+  lastName     String?
+  premiumUntil DateTime?
+  createdAt    DateTime @default(now())
+  stories      Story[]
+}
+
+model Story {
+  id           String   @id @default(cuid())
+  userId       String
+  status       StoryStatus
+  title        String?
+  theme        String
+  ageGroup     String
+  style        String
+  duration     String
+  narrator     String
+  moral        String?
+  ending       String
+  text         String?
+  audioPath    String?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+enum StoryStatus {
+  generating_text
+  generating_audio
+  ready
+  error
+}
