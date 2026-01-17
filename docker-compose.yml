@@ -1,0 +1,40 @@
+version: "3.9"
+services:
+  api:
+    build: ./apps/api
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ./storage:/data/storage
+    depends_on:
+      - tts
+  bot:
+    build: ./apps/bot
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - api
+  web:
+    build: ./apps/web
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+  tts:
+    build: ./services/tts
+    env_file: .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./tts/models:/models
+      - ./storage:/data/storage
